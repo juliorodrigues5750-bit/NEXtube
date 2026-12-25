@@ -42,7 +42,7 @@ class MainActivity : Activity() {
     private lateinit var ui: Ui
     private lateinit var content: LinearLayout
     private lateinit var playerBox: LinearLayout
-    private lateinit var search: EditText
+    private lateinit var searchBox: EditText
     private var web: VideoWeb? = null
     private var music: MusicView? = null
     private var tab = 0
@@ -87,10 +87,10 @@ class MainActivity : Activity() {
         if (overlay != null) closePlayer() else if (tab != 0) { tab = 0; build() } else moveTaskToBack(true)
     }
     private fun focusSearch() {
-        if (!::search.isInitialized) return
+        if (!::searchBox.isInitialized) return
         closePlayer()
-        search.requestFocus()
-        search.postDelayed({ (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(search, InputMethodManager.SHOW_IMPLICIT) }, 250)
+        searchBox.requestFocus()
+        searchBox.postDelayed({ (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(searchBox, InputMethodManager.SHOW_IMPLICIT) }, 250)
     }
     private fun openPlayer() {
         if (overlay != null) return
@@ -157,10 +157,10 @@ class MainActivity : Activity() {
             }, 8, 1f))
         }
         root.addView(modes)
-        search = ui.input(if (prefs.music) "🔍 Buscar música ou artista" else "🔍 Pesquisar vídeos")
-        search.imeOptions = EditorInfo.IME_ACTION_SEARCH
-        search.setOnEditorActionListener { _, _, _ -> search(search.text.toString()); true }
-        root.addView(ui.gap(search).apply { (layoutParams as LinearLayout.LayoutParams).setMargins(ui.px(14), ui.px(8), ui.px(14), 0) })
+        searchBox = ui.input(if (prefs.music) "🔍 Buscar música ou artista" else "🔍 Pesquisar vídeos")
+        searchBox.imeOptions = EditorInfo.IME_ACTION_SEARCH
+        searchBox.setOnEditorActionListener { _, _, _ -> search(searchBox.text.toString()); true }
+        root.addView(ui.gap(searchBox).apply { (layoutParams as LinearLayout.LayoutParams).setMargins(ui.px(14), ui.px(8), ui.px(14), 0) })
         playerBox = ui.column()
         content = ui.column(11)
         root.addView(playerBox)
@@ -228,8 +228,8 @@ class MainActivity : Activity() {
     private fun chips() {
         val queries = store.queries(if (prefs.music) "music" else "video")
         val line = ui.row()
-        line.addView(ui.button("✦ Para você") { search.setText(""); show() })
-        queries.forEach { q -> line.addView(ui.button(q) { search.setText(q); search(q) }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { leftMargin = ui.px(6) } }) }
+        line.addView(ui.button("✦ Para você") { searchBox.setText(""); show() })
+        queries.forEach { q -> line.addView(ui.button(q) { searchBox.setText(q); search(q) }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { leftMargin = ui.px(6) } }) }
         content.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(line) })
     }
     private fun home() {
@@ -261,11 +261,11 @@ class MainActivity : Activity() {
     private fun search(text: String) {
         val query = text.trim()
         if (query.isEmpty()) return
-        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(search.windowToken, 0)
+        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(searchBox.windowToken, 0)
         val isMusic = prefs.music
         val key = prefs.s("apikey")
         if (!isMusic && key.isEmpty()) { tab = 2; build(); return }
-        if (tab != 0) { tab = 0; build(); search.setText(query) }
+        if (tab != 0) { tab = 0; build(); searchBox.setText(query) }
         store.addQuery(if (isMusic) "music" else "video", query)
         content.removeAllViews()
         chips()
