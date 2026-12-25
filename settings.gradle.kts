@@ -1,4 +1,4 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-rootProject.name = 'NEXPLAY'
-include ':app'
+rootProject.name = "NexPlay"
+include(":app")
